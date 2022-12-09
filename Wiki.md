@@ -83,8 +83,6 @@ My recommendation is to set up a systemd service to manage the starting / restar
 ## Running twitch-archiver as a Service
 I would recommend running twitch-archiver as a service under Linux. This makes use of the watch mode to repeatedly look for new VODs or streams to download.
 
-The below section covers the setup of the service, which can be reused for every channel you wish to archiver by simply repeating steps 3 through 5.
-
 ### Systemd Service Setup
 To run twitch-archiver as an automatic, self-restarting service:
 
