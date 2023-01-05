@@ -6,6 +6,7 @@
   * [Watch Mode](#watch-mode)
   * [Running twitch-archiver as a Service](#running-twitch-archiver-as-a-service)
     * [Systemd Service Setup](#systemd-service-setup)
+  * [Environment Variables](#environment-variables)
   * [Notes](#notes)
   * [Planned Features](#planned-features)
   * [Why?](#why)
@@ -95,6 +96,26 @@ Then start twitch-archiver replacing `CHANNEL` with the name of a channel you wi
 
     # systemctl start twitch-archiver@CHANNEL.service
     # systemctl enable twitch-archiver@CHANNEL.service
+
+## Environment Variables
+The following environment variables are also supported for configuration. Command line arguments take precendence and the same default values (see above) are used for unset environment variables.
+
+|Environment Variable          |Equivalent Flag  |Example                                    |
+|------------------------------|-----------------|-------------------------------------------|
+|TWITCH_ARCHIVER_CHANNEL       | --channel       |TWITCH_ARCHIVER_CHANNEL=channel1,channel2  |
+|TWITCH_ARCHIVER_VOD_ID        | --vod-id        |TWITCH_ARCHIVER_VOD_ID=12763849            |
+|TWITCH_ARCHIVER_CLIENT_ID     | --client-id     |TWITCH_ARCHIVER_CLIENT_ID=abc123           |
+|TWITCH_ARCHIVER_CLIENT_SECRET | --client-secret |TWITCH_ARCHIVER_CLIENT_SECRET=abc123       |
+|TWITCH_ARCHIVER_CHAT          | --chat          |TWITCH_ARCHIVER_CHAT=false                 |
+|TWITCH_ARCHIVER_VIDEO         | --video         |TWITCH_ARCHIVER_VIDEO=false                |
+|TWITCH_ARCHIVER_THREADS       | --threads       |TWITCH_ARCHIVER_THREADS=30                 |
+|TWITCH_ARCHIVER_DIRECTORY     | --directory     |TWITCH_ARCHIVER_DIRECTORY=/var/archive     |
+|TWITCH_ARCHIVER_WATCH         | --watch         |TWITCH_ARCHIVER_WATCH=false                |
+|TWITCH_ARCHIVER_STREAM_ONLY   | --stream-only   |TWITCH_ARCHIVER_STREAM_ONLY=false          |
+|TWITCH_ARCHIVER_NO_STREAM     | --no-stream     |TWITCH_ARCHIVER_NO_STREAM=false            |
+|TWITCH_ARCHIVER_LOG_FILE      | --log-file      |TWITCH_ARCHIVER_LOG_FILE=/var/twitch.log   |
+|TWITCH_ARCHIVER_CONFIG_DIR    | --config-dir    |TWITCH_ARCHIVER_CONFIG_DIR=/var/twitch     |
+|TWITCH_ARCHIVER_PUSHBULLET_KEY| --pushbullet-key|TWITCH_ARCHIVER_PUSHBULLET_KEY=abc123      |
 
 ## Notes
 * Some streamers opt to place their music on a separate audio track which isn't archived by Twitch. Due to the way LIVE archiving is done with TA, the music may cut in and out intermittently, often due to an ad being played and the stream archiver not being able to grab those parts. To avoid this entirely, use the `--vod-only` option which will not have this track at all, though this archive is ~5 minutes delayed and so will miss the end of a VOD if it is deleted.
