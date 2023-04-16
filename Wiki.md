@@ -3,6 +3,7 @@
     * [Authentication Token Storage](#authentication-token-storage)
   * [How files are stored](#how-files-are-stored)
   * [Retrieving Tokens](#retrieving-tokens)
+  * [Real-time Archiver](#real-time-archiver)
   * [Watch Mode](#watch-mode)
   * [Running twitch-archiver as a Service](#running-twitch-archiver-as-a-service)
     * [Systemd Service Setup](#systemd-service-setup)
@@ -44,12 +45,10 @@ VODs are downloaded to the specified directory. If downloading a channel, an ind
 When supplying just VOD ID(s), the vod is downloaded to a folder inside the supplied directory.
 
         DIRECTORY ─┬─ CHANNEL_a ─┬─ VOD_a ─┬─ vod.mp4
-                   │             │         │
                    │             │         ├─ vod.json
-                   │             │         │
                    │             │         ├─ verbose_chat.json
-                   │             │         │
-                   │             │         └─ readable_chat.log
+                   │             │         ├─ readable_chat.log
+                   │             │         └─ thumbnail.jpg
                    │             │
                    │             └─ VOD_b ─── *
                    │
@@ -58,15 +57,23 @@ When supplying just VOD ID(s), the vod is downloaded to a folder inside the supp
                    │             └─ VOD_d ─── *
                    │
                    ├─ VOD_e ─┬─ vod.mp4
-                   │         │
                    │         ├─ vod.json
-                   │         │
                    │         ├─ verbose_chat.json
-                   │         │
-                   │         └─ readable_chat.log
+                   │         ├─ readable_chat.log
+                   │         └─ thumbnail.jpg
                    │
                    └─ VOD_f ─── *
 
+## Real-time Archiver
+Currently, there are two methods for grabbing live streams. Either by downloading the VOD which Twitch creates (which is behind the stream by ~5 minutes), or by grabbing the stream data itself like your browser does.
+In order to grab all stream data up until the point a stream is deleted Twitch-Archiver can use both methods simultaneously.
+By default, this real-time archiving is not enabled as it can require frequent user intervention for some streamers, but streams which aren't being archived by Twitch will always be grabbed with the real-time archiver unless the `--no-stream` argument is used.
+
+The real-time archiver works *most* of the time, but I would not recommend using real-time archiving if:
+  * The streamer uses mid-roll ads.
+  * The streamer separates their audio (often music) onto separate tracks which Twitch doesn't archive.
+
+If you do use the real-time archiver and encounter a VOD which complains about the VOD length being outside the acceptable range you will either need to delete the `parts` directory and re-download if the VOD is still available on Twitch, or create a file named `.ignorelength` inside of the VOD folder containing `parts`, `merged.ts` and `vod.mp4` for that particular VOD.
 
 ## Retrieving Tokens
 ### To retrieve the CLIENT_ID and CLIENT_SECRET:
@@ -98,27 +105,28 @@ Then start twitch-archiver replacing `CHANNEL` with the name of a channel you wi
     # systemctl enable twitch-archiver@CHANNEL.service
 
 ## Environment Variables
-The following environment variables are also supported for configuration. Command line arguments take precendence and the same default values (see above) are used for unset environment variables.
+The following environment variables are also supported for configuration. Command line arguments take precedence and the same default values are used for unset environment variables.
 
-|Environment Variable          |Equivalent Flag  |Example                                    |
-|------------------------------|-----------------|-------------------------------------------|
-|TWITCH_ARCHIVER_CHANNEL       | --channel       |TWITCH_ARCHIVER_CHANNEL=channel1,channel2  |
-|TWITCH_ARCHIVER_VOD_ID        | --vod-id        |TWITCH_ARCHIVER_VOD_ID=12763849            |
-|TWITCH_ARCHIVER_CLIENT_ID     | --client-id     |TWITCH_ARCHIVER_CLIENT_ID=abc123           |
-|TWITCH_ARCHIVER_CLIENT_SECRET | --client-secret |TWITCH_ARCHIVER_CLIENT_SECRET=abc123       |
-|TWITCH_ARCHIVER_CHAT          | --chat          |TWITCH_ARCHIVER_CHAT=false                 |
-|TWITCH_ARCHIVER_VIDEO         | --video         |TWITCH_ARCHIVER_VIDEO=false                |
-|TWITCH_ARCHIVER_THREADS       | --threads       |TWITCH_ARCHIVER_THREADS=30                 |
-|TWITCH_ARCHIVER_DIRECTORY     | --directory     |TWITCH_ARCHIVER_DIRECTORY=/var/archive     |
-|TWITCH_ARCHIVER_WATCH         | --watch         |TWITCH_ARCHIVER_WATCH=false                |
-|TWITCH_ARCHIVER_STREAM_ONLY   | --stream-only   |TWITCH_ARCHIVER_STREAM_ONLY=false          |
-|TWITCH_ARCHIVER_NO_STREAM     | --no-stream     |TWITCH_ARCHIVER_NO_STREAM=false            |
-|TWITCH_ARCHIVER_LOG_FILE      | --log-file      |TWITCH_ARCHIVER_LOG_FILE=/var/twitch.log   |
-|TWITCH_ARCHIVER_CONFIG_DIR    | --config-dir    |TWITCH_ARCHIVER_CONFIG_DIR=/var/twitch     |
-|TWITCH_ARCHIVER_PUSHBULLET_KEY| --pushbullet-key|TWITCH_ARCHIVER_PUSHBULLET_KEY=abc123      |
+| Environment Variable                 | Equivalent Flag        | Example                                     |
+|--------------------------------------|------------------------|---------------------------------------------|
+| `TWITCH_ARCHIVER_CHANNEL`            | `--channel`            | `TWITCH_ARCHIVER_CHANNEL=channel1,channel2` |
+| `TWITCH_ARCHIVER_VOD_ID`             | `--vod-id`             | `TWITCH_ARCHIVER_VOD_ID=12763849`           |
+| `TWITCH_ARCHIVER_CLIENT_ID`          | `--client-id`          | `TWITCH_ARCHIVER_CLIENT_ID=abc123`          |
+| `TWITCH_ARCHIVER_CLIENT_SECRET`      | `--client-secret`      | `TWITCH_ARCHIVER_CLIENT_SECRET=abc123`      |
+| `TWITCH_ARCHIVER_CHAT`               | `--chat`               | `TWITCH_ARCHIVER_CHAT=false`                |
+| `TWITCH_ARCHIVER_VIDEO`              | `--video`              | `TWITCH_ARCHIVER_VIDEO=false`               |
+| `TWITCH_ARCHIVER_THREADS`            | `--threads`            | `TWITCH_ARCHIVER_THREADS=30`                |
+| `TWITCH_ARCHIVER_DIRECTORY`          | `--directory`          | `TWITCH_ARCHIVER_DIRECTORY=/var/archive`    |
+| `TWITCH_ARCHIVER_WATCH`              | `--watch`              | `TWITCH_ARCHIVER_WATCH=false`               |
+| `TWITCH_ARCHIVER_LIVE_ONLY`          | `--live-only`          | `TWITCH_ARCHIVER_LIVE_ONLY=false`           |
+| `TWITCH_ARCHIVER_ARCHIVE_ONLY`       | `--archive-only`       | `TWITCH_ARCHIVER_ARCHIVE_ONLY=false`        |
+| `TWITCH_ARCHIVER_REAL_TIME_ARCHIVER` | `--real-time-archiver` | `TWITCH_ARCHIVER_REAL_TIME_ARCHIVER=false`  |
+| `TWITCH_ARCHIVER_LOG_FILE`           | `--log-file`           | `TWITCH_ARCHIVER_LOG_FILE=/var/twitch.log`  |
+| `TWITCH_ARCHIVER_CONFIG_DIR`         | `--config-dir`         | `TWITCH_ARCHIVER_CONFIG_DIR=/var/twitch`    |
+| `TWITCH_ARCHIVER_PUSHBULLET_KEY`     | `--pushbullet-key`     | `TWITCH_ARCHIVER_PUSHBULLET_KEY=abc123`     |
 
 ## Notes
-* Some streamers opt to place their music on a separate audio track which isn't archived by Twitch. Due to the way LIVE archiving is done with TA, the music may cut in and out intermittently, often due to an ad being played and the stream archiver not being able to grab those parts. To avoid this entirely, use the `--vod-only` option which will not have this track at all, though this archive is ~5 minutes delayed and so will miss the end of a VOD if it is deleted.
+* Some streamers opt to place their music on a separate audio track which isn't archived by Twitch. Due to the way LIVE archiving is done with TA, the music may cut in and out intermittently, often due to an ad being played and the stream archiver not being able to grab those parts. To avoid this entirely, use the `--archive-only` option which will not have this track at all, though this archive is ~5 minutes delayed and so will miss the end of a VOD if it is deleted.
 * We use the downloaded VOD duration to ensure that the VOD was successfully downloaded and combined properly, this is checked against Twitch's own API, which can show incorrect values. If you come across a VOD with a displayed length in the Twitch player longer than it actually goes for (If the VOD finishes before the timestamp end is reached), create a file named `.ignorelength` inside the VOD's directory (where `vod.json` and `verbose_chat.log` are stored), you may also want to verify that the VOD file matches the Twitch video after archiving too.
 * If a VOD is deleted while it is being archived, all the vod information will be saved, and the VOD will be combined as-is and chat exported.
 * If your config (and thus vod database) is stored on an SMB/CIFS share, you may encounter issues with querying and adding to the sqlite database. This can be resolved by mounting the share with the `nobrl` option on linux.
@@ -131,13 +139,12 @@ The following environment variables are also supported for configuration. Comman
 - [x] .ts to .mp4 conversion progress bar.
 - [x] Find a way to directly archive the stream - could be then spliced with downloaded vod parts to capture everything up to the point the VOD is deleted rather than just up to a couple of minutes before. Both video and chat could be done this way.
 - [x] Speed up VOD part discovery by finding and removing downloaded parts from the 'to-download' list.
-- [ ] Allow archiving of subscriber-only VODs (need an account with a subscription for development + testing).
+- [x] Allow archiving of subscriber-only VODs.
 - [ ] Improve VOD download speed using separate download and file move workers (may need someone to test with >1Gbit connection).
-- [ ] Release python package.
+- [x] Release python package.
 - [x] Implement video archiving for streams without VODs.
 - [ ] Implement chat archiving for streams without VODs.
-- [ ] Track and store games played during streams.
-- [ ] Create and release packaged .exe
+- [x] Track and store games played during streams.
 
 ## Why?
 To put it simply - **I don't like when data is deleted**.
