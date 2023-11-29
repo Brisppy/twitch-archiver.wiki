@@ -25,12 +25,9 @@ This holds the config file (config.ini), VOD database used when archiving channe
 
 ### Authentication Token Storage
 
-Authentication tokens are stored in this file, the contents will be empty unless you supply the script with the relevant arguments (client id or secret) which will then be saved to this file. Here's what an empty file will look like:
+Authentication tokens are stored in this file, the contents will be empty unless you supply the script with the relevant argument(s) which will then be saved to this file. Here's what an empty file will look like:
 ```
 [settings]
-client_id =
-client_secret =
-oauth_token =
 pushbullet_key =
 ```
 
@@ -38,7 +35,7 @@ You can view the stored configuration by supplying `--show-config` when you run 
 
 These authentication parameters are loaded into TA **first**, but will be overwritten if you pass different authentication parameters to the script when running it.
 
-*Note: the configuration file will be created the first time you use TA and an OAuth token is successfully generated. This requires a valid client ID and secret be provided*
+*Note: the configuration file will be created the first time you use TA.*
 
 ## How files are stored
 VODs are downloaded to the specified directory. If downloading a channel, an individual folder will be created for that specific channel.
@@ -66,21 +63,16 @@ When supplying just VOD ID(s), the vod is downloaded to a folder inside the supp
 
 ## Real-time Archiver
 Currently, there are two methods for grabbing live streams. Either by downloading the VOD which Twitch creates (which is behind the stream by ~5 minutes), or by grabbing the stream data itself like your browser does.
+
 In order to grab all stream data up until the point a stream is deleted Twitch-Archiver can use both methods simultaneously.
-By default, this real-time archiving is not enabled as it can require frequent user intervention for some streamers, but streams which aren't being archived by Twitch will always be grabbed with the real-time archiver unless the `--no-stream` argument is used.
+By default, this real-time archiving is **not enabled** as it can require frequent user intervention for some streamers.
 
 The real-time archiver works *most* of the time, but I would not recommend using real-time archiving if:
   * The streamer uses mid-roll ads.
-  * The streamer separates their audio (often music) onto separate tracks which Twitch doesn't archive.
+  * The streamer separates their audio (such as music) onto a separate track which Twitch doesn't archive.
 
-If you do use the real-time archiver and encounter a VOD which complains about the VOD length being outside the acceptable range you will either need to delete the `parts` directory and re-download if the VOD is still available on Twitch, or create a file named `.ignorelength` inside of the VOD folder containing `parts`, `merged.ts` and `vod.mp4` for that particular VOD.
+If you do use the real-time archiver and encounter a VOD which complains about the VOD length being outside the acceptable range you will either need to delete the `parts` directory and re-download if the VOD is still available on Twitch, or create a file named `.ignorelength` inside of the VOD folder containing `parts`, `merged.ts` and `vod.mp4` for that particular VOD which will bypass VOD length verification.
 
-## Retrieving Tokens
-### To retrieve the CLIENT_ID and CLIENT_SECRET:
-1. Navigate to [dev.twitch.tv](https://dev.twitch.tv/) and log in.
-2. Register a new app called Twitch VOD Archiver with any redirect URL and under any Category.
-3. The provided Client ID is used as the `CLIENT_ID` variable.
-4. The provided Client Secret is used as the `CLIENT_SECRET` variable.
 
 ## Watch Mode
 Watch mode can be used by adding the `-w` argument, repeatedly checking every 10 seconds for new VODs.
@@ -111,8 +103,6 @@ The following environment variables are also supported for configuration. Comman
 |--------------------------------------|------------------------|---------------------------------------------|
 | `TWITCH_ARCHIVER_CHANNEL`            | `--channel`            | `TWITCH_ARCHIVER_CHANNEL=channel1,channel2` |
 | `TWITCH_ARCHIVER_VOD_ID`             | `--vod-id`             | `TWITCH_ARCHIVER_VOD_ID=12763849`           |
-| `TWITCH_ARCHIVER_CLIENT_ID`          | `--client-id`          | `TWITCH_ARCHIVER_CLIENT_ID=abc123`          |
-| `TWITCH_ARCHIVER_CLIENT_SECRET`      | `--client-secret`      | `TWITCH_ARCHIVER_CLIENT_SECRET=abc123`      |
 | `TWITCH_ARCHIVER_CHAT`               | `--chat`               | `TWITCH_ARCHIVER_CHAT=false`                |
 | `TWITCH_ARCHIVER_VIDEO`              | `--video`              | `TWITCH_ARCHIVER_VIDEO=false`               |
 | `TWITCH_ARCHIVER_THREADS`            | `--threads`            | `TWITCH_ARCHIVER_THREADS=30`                |
@@ -126,25 +116,18 @@ The following environment variables are also supported for configuration. Comman
 | `TWITCH_ARCHIVER_PUSHBULLET_KEY`     | `--pushbullet-key`     | `TWITCH_ARCHIVER_PUSHBULLET_KEY=abc123`     |
 
 ## Notes
-* Some streamers opt to place their music on a separate audio track which isn't archived by Twitch. Due to the way LIVE archiving is done with TA, the music may cut in and out intermittently, often due to an ad being played and the stream archiver not being able to grab those parts. To avoid this entirely, use the `--archive-only` option which will not have this track at all, though this archive is ~5 minutes delayed and so will miss the end of a VOD if it is deleted.
-* We use the downloaded VOD duration to ensure that the VOD was successfully downloaded and combined properly, this is checked against Twitch's own API, which can show incorrect values. If you come across a VOD with a displayed length in the Twitch player longer than it actually goes for (If the VOD finishes before the timestamp end is reached), create a file named `.ignorelength` inside the VOD's directory (where `vod.json` and `verbose_chat.log` are stored), you may also want to verify that the VOD file matches the Twitch video after archiving too.
+* The downloaded VOD duration is used to verify that the VOD was successfully downloaded and combined properly, this is checked against Twitch's own API, which can show incorrect values. If you come across a VOD with a displayed length in the Twitch player longer than it actually goes for (If the VOD finishes before the timestamp end is reached), create a file named `.ignorelength` inside the VOD's directory (where `vod.json` and `verbose_chat.log` are stored), you may also want to verify that the VOD file matches the Twitch video after archiving too.
 * If a VOD is deleted while it is being archived, all the vod information will be saved, and the VOD will be combined as-is and chat exported.
 * If your config (and thus vod database) is stored on an SMB/CIFS share, you may encounter issues with querying and adding to the sqlite database. This can be resolved by mounting the share with the `nobrl` option on linux.
 * If you intend to push chat logs to an ELK stack, [this gist](https://gist.github.com/Brisppy/ddcf4d5bbb73f957181743faadb959e3) should have everything you need.
 * By default, the highest quality VOD is downloaded. This can be changed via the `-q QUALITY` argument, where quality can be `best`, `worst`, or a custom value in the format `[resolution]p[framerate]`, for example `1080p60` or `720p30` would be valid values. If an exact match for the quality cannot be found, any quality of a matching **resolution** will be downloaded; for example, if you select `720p60`, and only `720p30` is available, `720p30` would be downloaded. Similarly, if you select `1080p30` and only `1080p60` is found, then `1080p60` would be downloaded instead. If no match is found, the highest quality will be downloaded.
-* Debug logging only works on Linux. If you know how to get Python logging to work on all operating systems *with multiprocessing*, i'd be grateful if you could submit a PR with the required changes.
 * Dashboard uploads are not currently supported by the channel archiver. Only archived streams will be grabbed.
 
 ### Planned Features
-- [x] .ts to .mp4 conversion progress bar.
-- [x] Find a way to directly archive the stream - could be then spliced with downloaded vod parts to capture everything up to the point the VOD is deleted rather than just up to a couple of minutes before. Both video and chat could be done this way.
-- [x] Speed up VOD part discovery by finding and removing downloaded parts from the 'to-download' list.
-- [x] Allow archiving of subscriber-only VODs.
 - [ ] Improve VOD download speed using separate download and file move workers (may need someone to test with >1Gbit connection).
-- [x] Release python package.
-- [x] Implement video archiving for streams without VODs.
 - [ ] Implement chat archiving for streams without VODs.
-- [x] Track and store games played during streams.
+- [ ] Create and automate release of compiled .exe.
+- [ ] Make the README more visually interesting.
 
 ## Why?
 To put it simply - **I don't like when data is deleted**.
