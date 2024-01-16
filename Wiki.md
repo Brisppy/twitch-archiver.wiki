@@ -2,7 +2,6 @@
   * [Configuration Files](#configuration-files)
     * [Authentication Token Storage](#authentication-token-storage)
   * [How files are stored](#how-files-are-stored)
-  * [Retrieving Tokens](#retrieving-tokens)
   * [Real-time Archiver](#real-time-archiver)
   * [Watch Mode](#watch-mode)
   * [Running twitch-archiver as a Service](#running-twitch-archiver-as-a-service)
