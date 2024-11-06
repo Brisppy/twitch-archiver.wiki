@@ -3,6 +3,7 @@
     * [Authentication Token Storage](#authentication-token-storage)
   * [How files are stored](#how-files-are-stored)
   * [Real-time Archiver](#real-time-archiver)
+  * [OAuth Token](#oauth-tokens)
   * [Watch Mode](#watch-mode)
   * [Running twitch-archiver as a Service](#running-twitch-archiver-as-a-service)
     * [Systemd Service Setup](#systemd-service-setup)
@@ -28,6 +29,7 @@ Authentication tokens are stored in this file, the contents will be empty unless
 ```
 [settings]
 pushbullet_key =
+oauth_token =
 ```
 
 You can view the stored configuration by supplying `--show-config` when you run the script, or edit the file manually - the default location being `$HOME/.config/twitch-archiver/config.ini`, where `$HOME` is your user directory.
@@ -70,14 +72,26 @@ The real-time archiver works *most* of the time, but I would not recommend using
   * The streamer uses mid-roll ads.
   * The streamer separates their audio (such as music) onto a separate track which Twitch doesn't archive.
 
+On exception to this is if you have Twitch Turbo, or are subscribed to the channel in which case see the [OAuth Token](#oauth-token) section for how to use these.
+
 If you do use the real-time archiver and encounter a VOD which complains about the VOD length being outside the acceptable range you will either need to delete the `parts` directory and re-download if the VOD is still available on Twitch, or create a file named `.ignorelength` inside of the VOD folder containing `parts`, `merged.ts` and `vod.mp4` for that particular VOD which will bypass VOD length verification.
 
+## OAuth Token
+In order for Twitch to honour Twitch Turbo or channel Subscriptions you will need to retrieve your OAuth token from your browser and pass it to Twitch Archiver with the `--oauth-toke` argument or associated Environment Variable.
+You will need to be logged in on the account to get this token.
+
+1. Open the developer controls in your browser (F12) and open the 'Network' panel.
+2. Navigate to any twitch channel.
+3. Search for 'gql' in the search bar.
+4. Click on one of the results.
+5. Grab the value after OAuth in the 'Authorization' header. This is the token you pass to Twitch Archiver.
+
+![Screenshot of the dev console showing the location of the Authorization header.](https://i.imgur.com/hdYsdAw.png)
 
 ## Watch Mode
 Watch mode can be used by adding the `-w` argument, repeatedly checking every 10 seconds for new VODs.
 
 My recommendation is to set up a systemd service to manage the starting / restarting of twitch-archiver, see [Systemd Service Setup](#systemd-service-setup) for how this can be done.
-
 
 ## Running twitch-archiver as a Service
 I would recommend running twitch-archiver as a service under Linux. This makes use of the watch mode to repeatedly look for new VODs or streams to download.
@@ -113,6 +127,8 @@ The following environment variables are also supported for configuration. Comman
 | `TWITCH_ARCHIVER_LOG_FILE`           | `--log-file`           | `TWITCH_ARCHIVER_LOG_FILE=/var/twitch.log`  |
 | `TWITCH_ARCHIVER_CONFIG_DIR`         | `--config-dir`         | `TWITCH_ARCHIVER_CONFIG_DIR=/var/twitch`    |
 | `TWITCH_ARCHIVER_PUSHBULLET_KEY`     | `--pushbullet-key`     | `TWITCH_ARCHIVER_PUSHBULLET_KEY=abc123`     |
+| `TWITCH_ARCHIVER_OAUTH_TOKEN`        | `--oauth-token`        | `TWITCH_ARCHIVER_oauth_token=abc123`        |
+| `TWITCH_ARCHIVER_TMP_DIR`            | n/a                    | `TWITCH_ARCHIVER_TMP_DIR=/cache`            |
 
 ## Notes
 * The downloaded VOD duration is used to verify that the VOD was successfully downloaded and combined properly, this is checked against Twitch's own API, which can show incorrect values. If you come across a VOD with a displayed length in the Twitch player longer than it actually goes for (If the VOD finishes before the timestamp end is reached), create a file named `.ignorelength` inside the VOD's directory (where `vod.json` and `verbose_chat.log` are stored), you may also want to verify that the VOD file matches the Twitch video after archiving too.
