@@ -79,7 +79,7 @@ On exception to this is if you have Twitch Turbo, or are subscribed to the chann
 If you do use the real-time archiver and encounter a VOD which complains about the VOD length being outside the acceptable range you will either need to delete the `parts` directory and re-download if the VOD is still available on Twitch, or create a file named `.ignorelength` inside of the VOD folder containing `parts`, `merged.ts` and `vod.mp4` for that particular VOD which will bypass VOD length verification.
 
 ## OAuth Token
-In order for Twitch to honour Twitch Turbo or channel Subscriptions you will need to retrieve your OAuth token from your browser and pass it to Twitch Archiver with the `--oauth-toke` argument or associated Environment Variable.
+In order for Twitch to honour Twitch Turbo or channel Subscriptions you will need to retrieve your OAuth token from your browser and pass it to Twitch Archiver with the `--oauth-toke` argument or associated Environment Variable. This will prevent both pre-roll and mid-roll ads from creating gaps in the stream archive as long as your subscription is active.
 You will need to be logged in on the account to get this token.
 
 1. Open the developer controls in your browser (F12) and open the 'Network' panel.
