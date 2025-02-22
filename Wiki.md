@@ -5,6 +5,7 @@
   * [Real-time Archiver](#real-time-archiver)
   * [OAuth Token](#oauth-tokens)
   * [Watch Mode](#watch-mode)
+  * [Error Notifications](#error-notifications)
   * [Running twitch-archiver as a Service](#running-twitch-archiver-as-a-service)
     * [Systemd Service Setup](#systemd-service-setup)
   * [Environment Variables](#environment-variables)
@@ -30,6 +31,7 @@ Authentication tokens are stored in this file, the contents will be empty unless
 [settings]
 pushbullet_key =
 oauth_token =
+discord_webhook =
 ```
 
 You can view the stored configuration by supplying `--show-config` when you run the script, or edit the file manually - the default location being `$HOME/.config/twitch-archiver/config.ini`, where `$HOME` is your user directory.
@@ -93,6 +95,13 @@ Watch mode can be used by adding the `-w` argument, repeatedly checking every 10
 
 My recommendation is to set up a systemd service to manage the starting / restarting of twitch-archiver, see [Systemd Service Setup](#systemd-service-setup) for how this can be done.
 
+## Error Notifications
+If you would like to be notified when a VOD or stream download fails you can set up push notifications with the following options.
+
+Error notifications can be configured either by setting up a [Pushbullet](https://www.pushbullet.com/) account and passing your pushbullet key via the `-p` or `--pushbullet-key` arguments.
+
+Alternatively you can set up Discord notifications by [creating a webhook](https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks) and passing the URL via the `-W` or `--discord-webhook` arguments.
+
 ## Running twitch-archiver as a Service
 I would recommend running twitch-archiver as a service under Linux. This makes use of the watch mode to repeatedly look for new VODs or streams to download.
 
@@ -123,9 +132,11 @@ The following environment variables are also supported for configuration. Comman
 | `TWITCH_ARCHIVER_WATCH`              | `--watch`              | `TWITCH_ARCHIVER_WATCH=false`               |
 | `TWITCH_ARCHIVER_LIVE_ONLY`          | `--live-only`          | `TWITCH_ARCHIVER_LIVE_ONLY=false`           |
 | `TWITCH_ARCHIVER_ARCHIVE_ONLY`       | `--archive-only`       | `TWITCH_ARCHIVER_ARCHIVE_ONLY=false`        |
+| `TWITCH_ARCHIVER_HIGHLIGHTS`         | `--highlights`         | `TWITCH_ARCHIVER_HIGHLIGHTS=false`          |
 | `TWITCH_ARCHIVER_REAL_TIME_ARCHIVER` | `--real-time-archiver` | `TWITCH_ARCHIVER_REAL_TIME_ARCHIVER=false`  |
 | `TWITCH_ARCHIVER_LOG_FILE`           | `--log-file`           | `TWITCH_ARCHIVER_LOG_FILE=/var/twitch.log`  |
 | `TWITCH_ARCHIVER_CONFIG_DIR`         | `--config-dir`         | `TWITCH_ARCHIVER_CONFIG_DIR=/var/twitch`    |
+| `TWITCH_ARCHIVER_DISCORD_WEBHOOK`    | `--discord-webhook`    | `TWITCH_ARCHIVER_DISCORD_WEBHOOK=https://`  |
 | `TWITCH_ARCHIVER_PUSHBULLET_KEY`     | `--pushbullet-key`     | `TWITCH_ARCHIVER_PUSHBULLET_KEY=abc123`     |
 | `TWITCH_ARCHIVER_OAUTH_TOKEN`        | `--oauth-token`        | `TWITCH_ARCHIVER_oauth_token=abc123`        |
 | `TWITCH_ARCHIVER_TMP_DIR`            | n/a                    | `TWITCH_ARCHIVER_TMP_DIR=/cache`            |
