@@ -3,7 +3,7 @@
     * [Authentication Token Storage](#authentication-token-storage)
   * [How files are stored](#how-files-are-stored)
   * [Real-time Archiver](#real-time-archiver)
-  * [OAuth Token](#oauth-tokens)
+  * [OAuth Token](#oauth-token)
   * [Watch Mode](#watch-mode)
   * [Error Notifications](#error-notifications)
   * [Running twitch-archiver as a Service](#running-twitch-archiver-as-a-service)
@@ -79,14 +79,14 @@ On exception to this is if you have Twitch Turbo, or are subscribed to the chann
 If you do use the real-time archiver and encounter a VOD which complains about the VOD length being outside the acceptable range you will either need to delete the `parts` directory and re-download if the VOD is still available on Twitch, or create a file named `.ignorelength` inside of the VOD folder containing `parts`, `merged.ts` and `vod.mp4` for that particular VOD which will bypass VOD length verification.
 
 ## OAuth Token
-In order for Twitch to honour Twitch Turbo or channel Subscriptions you will need to retrieve your OAuth token from your browser and pass it to Twitch Archiver with the `--oauth-toke` argument or associated Environment Variable. This will prevent both pre-roll and mid-roll ads from creating gaps in the stream archive as long as your subscription is active.
+In order for Twitch to honour Twitch Turbo or channel Subscriptions you will need to retrieve your OAuth token from your browser and pass it to Twitch Archiver with the `--oauth-token` argument or associated Environment Variable. This will prevent both pre-roll and mid-roll ads from creating gaps in the stream archive as long as your subscription is active.
 You will need to be logged in on the account to get this token.
 
 1. Open the developer controls in your browser (F12) and open the 'Network' panel.
 2. Navigate to any twitch channel.
 3. Search for 'gql' in the search bar.
 4. Click on one of the results.
-5. Grab the value after OAuth in the 'Authorization' header. This is the token you pass to Twitch Archiver.
+5. Grab the value after `OAuth` in the 'Authorization' header. This is the token you pass to Twitch Archiver. In the case of the below screenshot, the token you would provide is `abcdefghijklmnopqrstuvwxyz1234`.
 
 ![Screenshot of the dev console showing the location of the Authorization header.](https://i.imgur.com/hdYsdAw.png)
 
