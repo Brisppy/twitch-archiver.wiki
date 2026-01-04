@@ -110,7 +110,7 @@ To run twitch-archiver as an automatic, self-restarting service:
 
 First grab the service unit file and reload systemd.
 
-    # wget https://gist.githubusercontent.com/Brisppy/cdaa7bd812b11c07fdbb16e935777a48/raw/f71a8db4da7fe7abfb0c3ef974834f15befc8930/twitch-archiver@.service -P /etc/system/systemd/
+    # wget https://gist.githubusercontent.com/Brisppy/cdaa7bd812b11c07fdbb16e935777a48/raw/f71a8db4da7fe7abfb0c3ef974834f15befc8930/twitch-archiver@.service -P /etc/systemd/system/
     # systemctl daemon-reload
 
 Then start twitch-archiver replacing `CHANNEL` with the name of a channel you wish to archive. Repeat this for every channel you want to archive.
